@@ -107,10 +107,11 @@ if (process.env.REDIS_STREAM_DROP) {
   try { for await (const step of followTurn(client, { session_id: session.id, turn_id: turns.data[0].id, budget: { proof: { maxBytes: 200 } } })) if (step.type === 'terminal') outcome = 'terminal'; }
   catch (error) { outcome = error instanceof TurnFollowError ? `${error.code}:${JSON.stringify(error.used)}` : `other:${error}`; }
   record('budget: proof byte limit throws proof_budget_exhausted, no terminal yielded', outcome.startsWith('proof_budget_exhausted'), { outcome });
+  // A terminal Turn goes straight to the proof read, so the smaller snapshot budget does not limit it.
   let requests = 'returned';
   try { for await (const step of followTurn(client, { session_id: session.id, turn_id: turns.data[0].id, budget: { snapshot: { maxRequests: 1 } } })) if (step.type === 'terminal') requests = 'terminal'; }
   catch (error) { requests = error instanceof TurnFollowError ? error.code : `other:${error}`; }
-  record('budget: snapshot request limit throws snapshot_budget_exhausted', requests === 'snapshot_budget_exhausted', { outcome: requests });
+  record('budget: a terminal Turn is read with the proof budget, not the snapshot budget', requests === 'terminal', { outcome: requests });
 }
 
 // 8. The official client method without a key: its automatic retry is refused by the server.

@@ -15,12 +15,19 @@
   whole follow have request, byte and time budgets; passing one throws `TurnFollowError`.
   Works against the released relay; reads both stream error-frame shapes.
 - `createAgentApp` keys its Session creation.
-- `rebyte.environments.retrieve` is typed with `initialization` (`state`, `step`,
-  `step_outcome`), and `rebyte.environments.resolveInitialization(id, { step, resolution })`
-  records the caller's decision for one interrupted step. It is never retried automatically.
+- `followTurn` budgets are real bounds: `maxDurationMs` is a deadline that aborts the stream
+  handshake, a read in flight and a delay; every request is sent once (`maxRetries: 0`
+  regardless of the client's setting); a unit's time is cut to the follow's remaining time; a
+  terminal Turn goes straight to the proof read; polling backs off; a failed state read is
+  repeated a bounded number of times and then throws `TurnFollowError` `read_failed`.
+  `checks/follow-budget-probe.mjs` proves these on loopback HTTP.
+- `rebyte.environments.retrieve` is typed with `initialization` (`state`, `run`, `step`,
+  `step_outcome`). `rebyte.environments.resolveInitialization(id, { step, resolution, run })`
+  records one decision for one interrupted step under an `Idempotency-Key` (generated per call
+  when not given); the server answers a repeat of the same key from its record and authorizes
+  nothing again. `environments.create` is never retried by the transport.
   Turn error code `environment_interrupted` means the Session is still usable. Requires a
-  Rebyte relay with Environment initialization receipts.
-- `checks/live-turn-follow.mjs` exercises the above against a running development API.
+  Rebyte relay with Environment initialization receipts switched on.
 
 ## 0.9.0
 
