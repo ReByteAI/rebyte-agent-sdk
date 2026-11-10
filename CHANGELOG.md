@@ -15,6 +15,11 @@
   whole follow have request, byte and time budgets; passing one throws `TurnFollowError`.
   Works against the released relay; reads both stream error-frame shapes.
 - `createAgentApp` keys its Session creation.
+- `rebyte.environments.retrieve` is typed with `initialization` (`state`, `step`,
+  `step_outcome`), and `rebyte.environments.resolveInitialization(id, { step, resolution })`
+  records the caller's decision for one interrupted step. It is never retried automatically.
+  Turn error code `environment_interrupted` means the Session is still usable. Requires a
+  Rebyte relay with Environment initialization receipts.
 - `checks/live-turn-follow.mjs` exercises the above against a running development API.
 
 ## 0.9.0
