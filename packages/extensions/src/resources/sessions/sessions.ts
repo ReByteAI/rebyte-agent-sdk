@@ -4,12 +4,13 @@ import { CursorPage, PagePromise } from 'openai/core/pagination';
 import { Stream } from 'openai/core/streaming';
 import type { AgentSessionDeleted } from 'openai/resources/beta/agents/agents';
 import type { TurnListParams } from 'openai/resources/beta/agents/sessions/turns';
-import { buildHeaders, path, type RequestOptions } from '../../request';
+import { buildHeaders, creationKey, path, type RequestOptions } from '../../request';
 import type { SessionResource, TurnResource, SessionEvent, SessionCreateParamsBase,
   SessionCreateParamsNonStreaming, SessionCreateParamsStreaming, SessionUpdateParams,
   SessionListParams, SessionEventCreateParams, SessionHistoryEntry, SessionHistoryListParams, SessionTrace, SessionTraceListParams,
   SessionEventsAccepted, SessionItemListParams, SessionEventStreamParams,
-  TurnRetrieveParamsBase, TurnRetrieveParamsNonStreaming, TurnRetrieveParamsStreaming, TurnStreamEvent } from './types';
+  TurnRetrieveParamsBase, TurnRetrieveParamsNonStreaming, TurnRetrieveParamsStreaming, TurnStreamEvent,
+  TurnCancelParams, TurnCancellation, SessionCompactParams } from './types';
 import type { AgentSessionItem as SessionItem } from 'openai/resources/beta/agents/agents';
 
 const headers = (options?: RequestOptions) => buildHeaders([{ 'OpenAI-Beta': 'agents=v1' }, options?.headers]);
@@ -50,8 +51,7 @@ export class SessionEvents extends APIResource {
     const { 'Idempotency-Key': key, ...body } = params;
     return this._client.post(path`/agents/sessions/${sessionID}/events`, {
       maxRetries: 0, ...options, body,
-      headers: buildHeaders([{ 'OpenAI-Beta': 'agents=v1', Accept: '*/*',
-        ...(key === undefined ? {} : { 'Idempotency-Key': key }) }, options?.headers]),
+      headers: buildHeaders([{ 'OpenAI-Beta': 'agents=v1', Accept: '*/*', 'Idempotency-Key': creationKey(key) }, options?.headers]),
       __security: { bearerAuth: true },
     });
   }
@@ -78,6 +78,17 @@ export class SessionTurns extends APIResource {
       stream: stream ?? false, __security: { bearerAuth: true },
     }) as APIPromise<TurnResource | Stream<TurnStreamEvent>>;
   }
+  /**
+   * Cancel exactly this Turn, queued or active (Rebyte extension). `cancelling`: the request is
+   * recorded for the active Turn; read or follow the Turn for its final status. `terminal`:
+   * `turn.status` is final (a queued Turn becomes `cancelled`; an ended Turn keeps its status).
+   * Idempotent by its target: after a lost response, call it again. It never affects another Turn.
+   */
+  cancel(turnID: string, params: TurnCancelParams, options?: RequestOptions): APIPromise<TurnCancellation> {
+    return this._client.post(path`/agents/sessions/${params.session_id}/turns/${turnID}/cancel`, {
+      ...options, body: {}, headers: headers(options), __security: { bearerAuth: true },
+    });
+  }
   list(sessionID: string, query: TurnListParams = {}, options?: RequestOptions): PagePromise<SessionTurnsPage, TurnResource> {
     return this._client.getAPIList(path`/agents/sessions/${sessionID}/turns`, CursorPage<TurnResource>, {
       ...options, query, headers: headers(options), __security: { bearerAuth: true },
@@ -101,8 +112,14 @@ export class Sessions extends APIResource {
   create(params: SessionCreateParamsBase, options?: RequestOptions): APIPromise<SessionResource | Stream<SessionEvent>> {
     const { 'Idempotency-Key': key, ...body } = params;
     return this._client.post('/agents/sessions', { maxRetries: 0, ...options, body,
-      headers: buildHeaders([{ 'OpenAI-Beta': 'agents=v1', ...(key === undefined ? {} : { 'Idempotency-Key': key }) }, options?.headers]),
+      headers: buildHeaders([{ 'OpenAI-Beta': 'agents=v1', 'Idempotency-Key': creationKey(key) }, options?.headers]),
       stream: body.stream ?? false, __security: { bearerAuth: true } });
+  }
+  /** Summarize older history as a new `/compact` Turn (Rebyte extension). Returns the Session; follow its newest Turn. */
+  compact(sessionID: string, params: SessionCompactParams = {}, options?: RequestOptions): APIPromise<SessionResource> {
+    return this._client.post(path`/agents/sessions/${sessionID}/compact`, { maxRetries: 0, ...options, body: {},
+      headers: buildHeaders([{ 'OpenAI-Beta': 'agents=v1', 'Idempotency-Key': creationKey(params['Idempotency-Key']) }, options?.headers]),
+      __security: { bearerAuth: true } });
   }
   retrieve(sessionID: string, options?: RequestOptions): APIPromise<SessionResource> {
     return this._client.get(path`/agents/sessions/${sessionID}`, { ...options, headers: headers(options), __security: { bearerAuth: true } });

@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased (planned 0.10.0; not published)
+
+- Every creating call (`agents.create`, `sessions.create`, `sessions.events.create`, new
+  `sessions.compact`) sends an `Idempotency-Key`. Without a caller key, one is generated
+  once per call and repeated, with the same body, on the transport's own retries. A generated
+  key protects that one call only; for crash-safe retry pass a key derived from a stored record.
+- `rebyte.sessions.turns.cancel(turnId, { session_id })` cancels exactly one Turn, queued or
+  active, and is idempotent by its target. Requires a Rebyte relay with the Turn cancel route.
+- `followTurn(client, { session_id, turn_id })` is the shared Turn follower: stream, resume,
+  then bounded polling when the stream cannot be replayed. It reports `requires_action` only
+  from the Session, re-yields an Item when its status or content changes, and builds the
+  terminal proof from reads taken after the terminal status. Each snapshot, the proof and the
+  whole follow have request, byte and time budgets; passing one throws `TurnFollowError`.
+  Works against the released relay; reads both stream error-frame shapes.
+- `createAgentApp` keys its Session creation.
+- `checks/live-turn-follow.mjs` exercises the above against a running development API.
+
 ## 0.9.0
 
 - `rebyte.sessions.turns.retrieve(turnId, { session_id, stream: true, starting_after? })`

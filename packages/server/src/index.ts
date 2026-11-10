@@ -23,7 +23,9 @@ export function createAgentApp(options: AgentAppOptions) {
   app.post('/api/sessions', async c => {
     // This file-capable app explicitly requests an environment; no VM is
     // provisioned until a file operation or environment tool needs one.
-    const session = await sessions.create({ agent_id: options.agentId, environment: { type: 'openai_hosted' } })
+    // One key per incoming request: the client's own retries of this call cannot create a second Session.
+    const session = await sessions.create({ agent_id: options.agentId, environment: { type: 'openai_hosted' } },
+      { headers: { 'Idempotency-Key': `rbk_${crypto.randomUUID()}` } })
     return c.json(session, 201)
   })
   app.get('/api/sessions/:id', async c => c.json(await owned(c.req.param('id'))))

@@ -2,7 +2,7 @@ import type OpenAI from 'openai';
 import { APIResource } from 'openai/core/resource';
 import { APIPromise } from 'openai/core/api-promise';
 import { CursorPage, PagePromise } from 'openai/core/pagination';
-import { buildHeaders, type RequestOptions } from '../../request';
+import { buildHeaders, type RequestOptions, creationKey } from '../../request';
 import type { AgentCreateParams, AgentListParams, AgentResource } from './types';
 
 export type AgentsPage = CursorPage<AgentResource>;
@@ -16,7 +16,7 @@ export class Agents extends APIResource {
   create(params: AgentCreateParams, options?: RequestOptions): APIPromise<AgentResource> {
     const { 'Idempotency-Key': key, ...body } = params;
     return this._client.post('/agents', { maxRetries: 0, ...options, body,
-      headers: buildHeaders([{ 'OpenAI-Beta': 'agents=v1', ...(key === undefined ? {} : { 'Idempotency-Key': key }) }, options?.headers]),
+      headers: buildHeaders([{ 'OpenAI-Beta': 'agents=v1', 'Idempotency-Key': creationKey(key) }, options?.headers]),
       __security: { bearerAuth: true } });
   }
   list(query: AgentListParams = {}, options?: RequestOptions): PagePromise<AgentsPage, AgentResource> {

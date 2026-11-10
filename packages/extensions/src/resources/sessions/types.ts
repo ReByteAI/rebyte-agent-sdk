@@ -76,3 +76,9 @@ export interface SessionEventCreateParams extends EventCreateParams {
   /** Optional assertion, not a rebinding operation; must equal the Session binding. */
   scenario_id?: string | null;
 }
+/** Names the Session of the Turn to cancel. */
+export interface TurnCancelParams { session_id: string }
+/** The outcome of cancelling one exact Turn; `turn` is the Turn as read after the request. */
+export interface TurnCancellation { object: 'agent.session.turn.cancellation'; turn_id: string; state: 'cancelling' | 'terminal'; turn: TurnResource }
+/** `Idempotency-Key`: stable key of this compaction request; generated per call when omitted. */
+export interface SessionCompactParams { 'Idempotency-Key'?: string }
