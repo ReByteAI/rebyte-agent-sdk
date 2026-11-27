@@ -49,6 +49,9 @@ are `reasoning`, `text`, `service_tier` and `metadata`, using the
 Unknown fields and invalid schemas fail before a request is sent. Model availability
 and provider-specific settings are validated by the server.
 
+Add a `[[tools]]` entry with `type = "image_search"` to opt in to
+[hosted Brave image search](https://rebyte.ai/docs/agents-api/tools/image-search).
+
 The current source accepts `web_search.mode = "cached"`, as well as `live` and
 `disabled`. Rebyte executes cached mode as live search; it does not provide a
 separate cache-only search mode. This manifest validation fix requires CLI 0.4.0 or later.

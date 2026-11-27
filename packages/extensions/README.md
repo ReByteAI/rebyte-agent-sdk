@@ -31,6 +31,24 @@ same credentials, URL, custom fetch, timeout and errors as the official client.
 The resource implementation imports only exported OpenAI modules. Workflow SSE
 needs a dedicated parser because a caught tool failure is data, not an API error.
 
+## Image search
+
+Add `{ type: 'image_search' }` to a saved Agent's `tools` or to an inline
+Session's `agent.tools`. Rebyte runs the Brave image search on its server.
+
+```ts
+const session = await rebyte.sessions.create({
+  agent: { model: 'gpt-6-luna', tools: [{ type: 'image_search' }] },
+  environment: { type: 'none' },
+  input: 'Find public web images of the Golden Gate Bridge in fog.',
+})
+```
+
+Match the `rebyte_image_search` call to its `function_call_output` by `call_id`.
+Parse the successful item's `output` JSON as `ImageSearchOutput` to read the
+source page, original image, thumbnail and image dimensions for each result.
+See the [Agents API image search guide](https://rebyte.ai/docs/agents-api/tools/image-search).
+
 ## Keyed creation and metadata filters
 
 `rebyte.agents.create()` and `rebyte.sessions.create()` accept an

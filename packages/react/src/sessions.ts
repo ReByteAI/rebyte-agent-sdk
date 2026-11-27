@@ -95,7 +95,7 @@ export function projectSessionItem(state: TurnState, item: AgentSessionItem, ind
   }
   if (item.type === 'function_call_output') return { ...state, toolCalls: state.toolCalls.map(tool => tool.callId === item.call_id ? { ...tool, status: item.status, output: typeof item.output === 'string' ? item.output : JSON.stringify(item.output), error: item.error } : tool) }
   if (item.type !== 'command_execution' && item.type !== 'mcp_call' && item.type !== 'function_call') return state
-  const serverFunction = item.type === 'function_call' && ['write_stdin', 'apply_patch', 'view_image', 'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource', 'rebyte_web_search', 'tool_search', 'run_code'].includes(item.name)
+  const serverFunction = item.type === 'function_call' && ['write_stdin', 'apply_patch', 'view_image', 'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource', 'rebyte_web_search', 'rebyte_image_search', 'tool_search', 'run_code'].includes(item.name)
   const value: ToolCallState = {
     id: item.id, outputIndex: index, execution: item.type === 'function_call' && !serverFunction ? 'client' : 'server',
     callId: item.type === 'function_call' ? item.call_id : null,

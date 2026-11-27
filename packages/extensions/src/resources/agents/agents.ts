@@ -3,14 +3,16 @@ import { APIResource } from 'openai/core/resource';
 import { APIPromise } from 'openai/core/api-promise';
 import { CursorPage, PagePromise } from 'openai/core/pagination';
 import { buildHeaders, type RequestOptions, creationKey } from '../../request';
-import type { AgentCreateParams, AgentListParams, AgentResource } from './types';
+import type { AgentCreateParams, AgentListParams, AgentResource, AgentUpdateParams } from './types';
 
 export type AgentsPage = CursorPage<AgentResource>;
 
-/** Agent creation with a retry key and metadata-filtered listing; other Agent methods are the official client's. */
+/** Agent tools, keyed creation, and metadata filtering on the official client's transport. */
 export class Agents extends APIResource {
-  readonly retrieve: OpenAI['beta']['agents']['retrieve'] = this._client.beta.agents.retrieve.bind(this._client.beta.agents);
-  readonly update: OpenAI['beta']['agents']['update'] = this._client.beta.agents.update.bind(this._client.beta.agents);
+  readonly retrieve: (agentID: string, options?: RequestOptions) => APIPromise<AgentResource> =
+    this._client.beta.agents.retrieve.bind(this._client.beta.agents);
+  readonly update = this._client.beta.agents.update.bind(this._client.beta.agents) as
+    (agentID: string, body?: AgentUpdateParams | null, options?: RequestOptions) => APIPromise<AgentResource>;
   readonly delete: OpenAI['beta']['agents']['delete'] = this._client.beta.agents.delete.bind(this._client.beta.agents);
 
   create(params: AgentCreateParams, options?: RequestOptions): APIPromise<AgentResource> {

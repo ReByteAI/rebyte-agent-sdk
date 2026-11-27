@@ -1,16 +1,26 @@
 import type { EnvironmentReference } from '../environments/index';
-import type { AgentSession, AgentSessionEvent } from 'openai/resources/beta/agents/agents';
+import type { AgentSession, AgentSessionEvent, AgentToolParam } from 'openai/resources/beta/agents/agents';
+import type { ImageSearchTool } from '../agents/types';
 import type * as OfficialSessions from 'openai/resources/beta/agents/sessions/sessions';
 import type { EventCreateParams } from 'openai/resources/beta/agents/sessions/events';
 import type { Turn, TurnRetrieveParams } from 'openai/resources/beta/agents/sessions/turns';
 
 /** Scenario binding is fixed at Session creation; null means unbound. */
-export interface SessionResource extends AgentSession { scenario_id: string | null }
-export interface TurnResource extends Turn { scenario_id: string | null; model_version_id: string | null }
+export interface SessionResource extends Omit<AgentSession, 'agent'> {
+  scenario_id: string | null;
+  agent: Omit<AgentSession['agent'], 'tools'> & {
+    tools: Array<AgentSession['agent']['tools'][number] | ImageSearchTool>;
+  };
+}
+export interface TurnResource extends Omit<Turn, 'error'> {
+  scenario_id: string | null;
+  model_version_id: string | null;
+  error: Turn['error'] | { code: 'content_policy_violation'; message: string };
+}
 
 export interface SessionHistoryEntry {
   object: 'agent.session.history_entry'; id: string; scenario_id: string | null; model_version_id: string | null;
-  status: Turn['status']; created_at: number; completed_at: number | null; error: Turn['error'];
+  status: Turn['status']; created_at: number; completed_at: number | null; error: TurnResource['error'];
   input: Array<Record<string, unknown>>; output_text: string | null;
   items?: Array<import('openai/resources/beta/agents/agents').AgentSessionItem & { id: string }>;
 }
@@ -27,7 +37,10 @@ type WithScenarioResources<Event> = Event extends { session: AgentSession }
 
 /** Retains the official discriminated event union and enriches embedded resources. */
 export type SessionEvent = WithScenarioResources<AgentSessionEvent>;
-export interface SessionCreateParamsBase extends Omit<OfficialSessions.SessionCreateParamsBase, 'environment'> {
+export interface SessionCreateParamsBase extends Omit<OfficialSessions.SessionCreateParamsBase, 'agent' | 'environment'> {
+  agent?: Omit<NonNullable<OfficialSessions.SessionCreateParamsBase['agent']>, 'tools'> & {
+    tools?: Array<AgentToolParam | ImageSearchTool> | null;
+  };
   /** Omission/null selects none and requires initial input. Inline hosted input
    * allocates a new Environment; reference explicitly shares an organization-owned
    * Environment. This binding cannot be changed by a Session update.
