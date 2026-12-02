@@ -10,6 +10,10 @@ export interface AgentAttachment {
 export interface AgentChatInput {
   text: string
   attachments: AgentAttachment[]
+  /** Limit of model steps, 1 to 1000, for the Turn this message creates. A step is one model
+   * call inside the Turn. Omitted means no limit. A Turn that needs one more step ends `failed`
+   * with code `max_steps`; nothing continues automatically, and a new message continues the work. */
+  max_steps?: number
 }
 
 export interface AgentUploadProgress {
@@ -60,6 +64,20 @@ export class AgentTransportError extends Error {
     this.status = status
     this.code = code
     this.body = body
+  }
+}
+
+/** A Turn that ended `failed`. `code` is the Turn's error code as the API returned it, for
+ * example `max_steps` or `session_budget_exceeded`; null when the Turn carried no error. */
+export class AgentTurnError extends Error {
+  readonly code: string | null
+  readonly turnId: string
+
+  constructor(turnId: string, message: string, code: string | null) {
+    super(message)
+    this.name = 'AgentTurnError'
+    this.code = code
+    this.turnId = turnId
   }
 }
 

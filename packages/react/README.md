@@ -62,6 +62,23 @@ waiting work too. Reload restores the pending actions and observes subsequent
 results; it never automatically executes your handler. See the
 [Agents API recipes](../../examples/agents-api/README.md) for backend consumers.
 
+## Turn step limit
+
+`send({ text, attachments: [], max_steps: 32 })` limits the model steps of the Turn
+that message creates (1 to 1000; a step is one model call inside the Turn). Without
+`max_steps` there is no limit. A Turn that needs one more step ends `failed` with
+error code `max_steps`. The hook reports it like every failed Turn: `send` rejects and
+`chat.error` is an `AgentTurnError` with the Turn's `code`, `turnId` and message.
+The hook never continues by itself. The next `send()` starts a new Turn in the same
+Session, with the whole history.
+
+```tsx
+import { AgentTurnError } from '@rebyteai/agent-react'
+
+const stoppedAtLimit = chat.error instanceof AgentTurnError && chat.error.code === 'max_steps'
+// Offer a "Continue" action that calls chat.send('Continue.'); do not call it automatically.
+```
+
 Images are uploaded as Session files. The model can use hosted `view_image` to
 inspect them; the upload itself is not an inline model image message. No browser
 transport includes an organization API key.

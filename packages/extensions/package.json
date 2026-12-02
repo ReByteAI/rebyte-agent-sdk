@@ -21,7 +21,7 @@
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
     "typecheck": "tsc --noEmit",
-    "smoke": "node checks/workflow-agents.mjs && tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext checks/workflow-agents-types.ts"
+    "smoke": "node checks/workflow-agents.mjs && tsc --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext checks/workflow-agents-types.ts checks/max-steps-types.ts"
   },
   "peerDependencies": {
     "openai": "7.15.0"

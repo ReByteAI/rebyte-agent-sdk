@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createTurnState } from './state.js'
+import { AgentTurnError, createTurnState } from './state.js'
 import type { AgentChatInput, AgentUploadProgress } from './state.js'
 import type { AgentChatMessage } from './state.js'
 import { reduceSessionEvent, sessionItemState, type AgentSession, type AgentSessionTransport, type SessionAttachment, type SessionArtifact, type Turn } from './sessions.js'
@@ -130,7 +130,8 @@ export function useAgentSession(options: {
       const events = await transport.subscribe(id, abort.signal)
       abort.signal.throwIfAborted()
       if (cancelRequested.current) { setStatus('idle'); return null }
-      await transport.submit(id, [{ type: 'agent.session.input.message', input: [{ role: 'user', content: [{ type: 'input_text', text }] }] }], crypto.randomUUID())
+      await transport.submit(id, [{ type: 'agent.session.input.message', ...(input.max_steps === undefined ? {} : { max_steps: input.max_steps }),
+        input: [{ role: 'user', content: [{ type: 'input_text', text }] }] }], crypto.randomUUID())
       submitted.current = true
       if (cancelRequested.current) await transport.submit(id, [{ type: 'agent.session.input.cancel' }], crypto.randomUUID())
       for await (const event of events) {
@@ -141,7 +142,7 @@ export function useAgentSession(options: {
         if (event.type === 'agent.session.turn.completed' || event.type === 'agent.session.turn.cancelled' || event.type === 'agent.session.turn.failed') {
           await refresh(id)
           setRequiredActions([])
-          if (event.type === 'agent.session.turn.failed') throw new Error(event.turn.error?.message ?? 'Turn failed')
+          if (event.type === 'agent.session.turn.failed') throw new AgentTurnError(event.turn.id, event.turn.error?.message ?? 'Turn failed', event.turn.error?.code ?? null)
           setStatus('idle')
           return event.turn
         }

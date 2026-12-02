@@ -28,6 +28,17 @@
   nothing again. `environments.create` is never retried by the transport.
   Turn error code `environment_interrupted` means the Session is still usable. Requires a
   Rebyte relay with Environment initialization receipts switched on.
+- `max_steps` (integer, 1 to 1000) limits the model steps of one Turn. It is typed on a message
+  event of `rebyte.sessions.events.create` (`SessionInputMessage`, `SessionInput`) and on
+  `rebyte.sessions.create` next to `input`. A Turn that needs one more step ends `failed` with
+  error code `max_steps`; its tool calls have run, the Session stays usable, and a new message
+  continues the work. Nothing continues automatically: `followTurn` reports the Turn in its
+  `terminal` event like any other failed Turn. `TurnResource['error']` now types `max_steps`
+  and the codes the API already returned (`artifact_publish_failed`, `platform_interrupted`,
+  `environment_interrupted`), exported as `RebyteTurnErrorCode`.
+  `@rebyteai/agent-react`: `send({ text, attachments, max_steps })` sets the limit, and a failed
+  Turn rejects `send` with `AgentTurnError`, which carries the Turn's error `code` and `turnId`.
+  Requires a Rebyte relay with the Turn step limit (released 2026-12-02).
 
 ## 0.9.0
 

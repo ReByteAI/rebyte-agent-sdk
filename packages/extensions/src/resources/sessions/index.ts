@@ -1,5 +1,5 @@
 export { Sessions, SessionEvents, SessionTurns, SessionItems, type SessionsPage, type SessionTurnsPage, type SessionItemsPage } from './sessions';
-export type { SessionResource, TurnResource, SessionEvent, SessionCreateParamsBase,
+export type { SessionResource, TurnResource, RebyteTurnErrorCode, SessionEvent, SessionInput, SessionInputMessage, SessionCreateParamsBase,
   SessionCreateParamsNonStreaming, SessionCreateParamsStreaming, SessionCreateParams,
   SessionUpdateParams, SessionListParams, SessionEventCreateParams, SessionEventsAccepted, SessionItemListParams, SessionEventStreamParams,
   TurnRetrieveParamsBase, TurnRetrieveParamsNonStreaming, TurnRetrieveParamsStreaming, TurnStreamEvent,

@@ -1,5 +1,5 @@
 import type { EnvironmentReference } from '../environments/index';
-import type { AgentSession, AgentSessionEvent, AgentToolParam } from 'openai/resources/beta/agents/agents';
+import type { AgentSession, AgentSessionEvent, AgentSessionInputParam, AgentToolParam } from 'openai/resources/beta/agents/agents';
 import type { ImageSearchTool } from '../agents/types';
 import type * as OfficialSessions from 'openai/resources/beta/agents/sessions/sessions';
 import type { EventCreateParams } from 'openai/resources/beta/agents/sessions/events';
@@ -12,10 +12,25 @@ export interface SessionResource extends Omit<AgentSession, 'agent'> {
     tools: Array<AgentSession['agent']['tools'][number] | ImageSearchTool>;
   };
 }
+/**
+ * Turn failure codes that Rebyte adds to the official `Turn['error']` codes.
+ * - `max_steps`: the Turn needed one more model step than the `max_steps` of its request
+ *   allows. Its tool calls have run and their results are in the history. The Session stays
+ *   usable. Nothing continues automatically; send a new message to continue.
+ * - `content_policy_violation`: the model provider's content safety system blocked the Turn.
+ * - `artifact_publish_failed`: the Turn's deliverables could not be published; the Session
+ *   accepts another Turn.
+ * - `platform_interrupted`: the platform stopped the worker during a model or tool step, and
+ *   the step was not retried; the Session stays usable.
+ * - `environment_interrupted`: the Environment's initialization stopped without a result; the
+ *   Session and the Sandbox stay.
+ */
+export type RebyteTurnErrorCode = 'max_steps' | 'content_policy_violation' | 'artifact_publish_failed'
+  | 'platform_interrupted' | 'environment_interrupted';
 export interface TurnResource extends Omit<Turn, 'error'> {
   scenario_id: string | null;
   model_version_id: string | null;
-  error: Turn['error'] | { code: 'content_policy_violation'; message: string };
+  error: Turn['error'] | { code: RebyteTurnErrorCode; message: string };
 }
 
 export interface SessionHistoryEntry {
@@ -48,6 +63,13 @@ export interface SessionCreateParamsBase extends Omit<OfficialSessions.SessionCr
   environment?: OfficialSessions.SessionCreateParamsBase['environment'] | EnvironmentReference;
   /** Omitted/null creates an unbound Session. The binding cannot be updated. */
   scenario_id?: string | null;
+  /**
+   * Limit of model steps, 1 to 1000, for the Turn that the initial `input` creates. See
+   * `SessionInputMessage.max_steps`. It requires `input`: without one the request is 400
+   * `invalid_request`. Omitted or null means no limit. It is not a Session setting; a later
+   * Turn has a limit only when its own message sets one.
+   */
+  max_steps?: number | null;
   /**
    * Organization-scoped creation key (1 to 256 characters), sent as the `Idempotency-Key` header.
    * The key names the Session: a retry after a lost response returns the Session the first attempt
@@ -85,7 +107,27 @@ export interface TurnRetrieveParamsNonStreaming extends TurnRetrieveParams { str
 export interface TurnRetrieveParamsStreaming extends TurnRetrieveParams { stream: true; starting_after?: number }
 /** One Turn's event, numbered from 0 at its `agent.session.turn.created`. */
 export type TurnStreamEvent = Extract<SessionEvent, { turn_id: string }> & { sequence_number: number };
-export interface SessionEventCreateParams extends EventCreateParams {
+type OfficialInputMessage = Extract<AgentSessionInputParam, { type: 'agent.session.input.message' }>;
+/** A message input event. The message events of one request create one Turn. */
+export interface SessionInputMessage extends OfficialInputMessage {
+  /**
+   * Limit of model steps, 1 to 1000, for the Turn this message creates (Rebyte extension). A
+   * step is one model call inside the Turn, not a Turn: a Turn that uses tools takes one step
+   * for each round of tool calls and one more for the final answer. Omitted or null means no
+   * limit. Every message event of one request must carry the same value.
+   *
+   * Steps 1 to `max_steps` run as usual. When the Turn needs one more step it ends instead with
+   * status `failed` and error code `max_steps`. Every tool call of the last step has run and has
+   * its result. Rebyte never continues by itself: send a new message to continue. It starts a
+   * new Turn that sees the whole history.
+   */
+  max_steps?: number | null;
+}
+/** One input event: a message, a cancellation or a client function result. */
+export type SessionInput = SessionInputMessage | Exclude<AgentSessionInputParam, OfficialInputMessage>;
+export interface SessionEventCreateParams extends Omit<EventCreateParams, 'events'> {
+  /** The input events to submit to the Session. */
+  events: Array<SessionInput>;
   /** Optional assertion, not a rebinding operation; must equal the Session binding. */
   scenario_id?: string | null;
 }

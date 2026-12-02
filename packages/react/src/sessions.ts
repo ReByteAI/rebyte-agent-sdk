@@ -6,12 +6,15 @@ import { AgentTransportError, createTurnState, type TurnState, type TextMessageS
 import type { AgentAttachment, AgentUploadProgress } from './state.js'
 
 export type { AgentSession, AgentSessionEvent, Turn, SessionArtifact }
+/** An input event. A message may carry Rebyte's `max_steps`: the model step limit of the Turn it creates. */
+export type AgentSessionInput = AgentSessionInputParam
+  | (Extract<AgentSessionInputParam, { type: 'agent.session.input.message' }> & { max_steps?: number | null })
 export interface SessionAttachment extends AgentAttachment { sessionId: string; path: string }
 export interface AgentSessionTransport {
   create(): Promise<AgentSession>
   retrieve(id: string): Promise<AgentSession>
   subscribe(id: string, signal: AbortSignal): Promise<AsyncIterable<AgentSessionEvent>>
-  submit(id: string, events: AgentSessionInputParam[], key: string): Promise<void>
+  submit(id: string, events: AgentSessionInput[], key: string): Promise<void>
   items(id: string): Promise<AgentSessionItem[]>
   turns(id: string): Promise<Turn[]>
   artifacts(id: string): Promise<SessionArtifact[]>

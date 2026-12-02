@@ -109,6 +109,70 @@ const stream = await rebyte.sessions.turns.retrieve(turn_id!, { session_id: sess
 for await (const event of stream) if (event.type === 'agent.session.turn.output_text.delta') append(event.delta);
 ```
 
+## Turn step limit (`max_steps`)
+
+`max_steps` limits the model steps of one Turn. A step is one model call inside the
+Turn, not a Turn: a Turn that uses tools takes one step for each round of tool calls
+and one more for the final answer. Set it on the message that creates the Turn:
+
+```ts
+const { turn_id } = await rebyte.sessions.events.create(session.id, {
+  events: [{
+    type: 'agent.session.input.message',
+    max_steps: 64,
+    input: [{ role: 'user', content: [{ type: 'input_text', text: 'Fix the failing test.' }] }],
+  }],
+});
+```
+
+`rebyte.sessions.create({ agent_id, input, max_steps: 64 })` sets it for the Turn of
+the initial `input`.
+
+- The value is an integer from 1 to 1000. Omitted or `null` means no limit; that is
+  the default.
+- The limit belongs to that one Turn. It is not a Session or Agent setting. A later
+  message has a limit only when it sets its own.
+- On Session creation it needs `input`. Without an initial input the request fails
+  with 400 `invalid_request`. The message events of one request create one Turn and
+  must carry the same value.
+
+Steps 1 to N run as usual. When the Turn needs step N + 1, it ends instead with
+status `failed` and error code `max_steps`:
+
+```ts
+const turn = await rebyte.sessions.turns.retrieve(turn_id!, { session_id: session.id });
+if (turn.status === 'failed' && turn.error?.code === 'max_steps') {
+  // "This Turn reached its max_steps limit of 64 model steps. Send a new message to continue."
+  console.log(turn.error.message);
+}
+```
+
+Every tool call that step N returned has run, and its result is in the history. A
+Turn whose step N gives the final answer completes normally. The Session stays
+usable. Rebyte never continues by itself, and this SDK does not either: `followTurn`
+reports the Turn in its `terminal` event like any other failed Turn. To continue,
+send a new message. It starts a new Turn that sees the whole history.
+
+SDKs such as the Claude Agent SDK and the OpenAI Agents SDK call the same idea
+`max_turns`. Here `turn` is the API's Turn resource, so the limit is named `max_steps`.
+
+`TurnResource['error']` types the code, with the other codes Rebyte adds
+(`RebyteTurnErrorCode`). The pinned `openai@7.15.0` types declare neither the field
+nor the code; use `rebyte.sessions` for typed calls. Requires a Rebyte relay with the
+Turn step limit (released 2026-12-02).
+
+### Tool result size
+
+A tool result that Rebyte produces (Sandbox commands and files, MCP, web and image
+search, Decision, media tools) is at most 64 KiB of UTF-8 in the model input and in
+the Item that records it. A longer text keeps its beginning and its end; one line
+`[Tool result truncated: N bytes removed]` replaces the middle, so a cut JSON result
+is text, not JSON. A client function result is never changed: Rebyte stores and
+returns the `output` or `error` you posted. Its limit is 1,048,576 characters for an
+`output` string, for an `error` string, and for the `input_text` parts of an `output`
+array together; a larger value is rejected with 400 `invalid_request`. See
+[Tool result size](https://rebyte.ai/docs/agents-api/sessions/events#tool-result-size).
+
 ## Feedback — Rebyte Loop (Preview)
 
 Use `rebyte.feedback` to assess existing Turns. See the
