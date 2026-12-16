@@ -5,7 +5,7 @@ import type { EnvironmentParam, HostedSkillParam } from 'openai/resources/beta/a
 
 /** A Rebyte-managed, session-isolated Sandbox. Provisioned lazily by the API. */
 export type RebyteSandbox = Omit<EnvironmentParam.EnvironmentParamOpenAIHosted,
-  'environment_template_id' | 'plugins' | 'skills'> & {
+  'plugins' | 'skills'> & {
     skills?: Array<HostedSkillParam.HostedSkillParamInline | RebyteGitHubSkillParam> | null;
   };
 export type RebyteSandboxOptions = Omit<RebyteSandbox, 'type'>;

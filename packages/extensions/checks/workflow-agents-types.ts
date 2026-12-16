@@ -1,9 +1,17 @@
 // Compile the public package, including streaming overloads and rejected configurations.
-import { RebyteExtensions, type WorkflowRun, type WorkflowRunEvent, type WorkflowDraft } from '@rebyteai/agent-extensions';
+import { RebyteExtensions, rebyteSandbox, type RebyteSandbox, type WorkflowRun, type WorkflowRunEvent, type WorkflowDraft } from '@rebyteai/agent-extensions';
 import type { Stream } from 'openai/core/streaming';
 import type { WorkflowDefinition } from '@rebyteai/agent-extensions';
 
 async function contracts(client: RebyteExtensions, stream: boolean) {
+  const environment: RebyteSandbox = rebyteSandbox({ environment_template_id: 'template-1', network: { access: 'enabled' } });
+  const templateId: string | undefined = environment.environment_template_id;
+  await client.sessions.create({ agent_id: 'agent_1', environment });
+  await client.environments.create({ environment });
+  // @ts-expect-error Template IDs must be strings.
+  rebyteSandbox({ environment_template_id: 123 });
+  // @ts-expect-error An Environment reference cannot select another template.
+  client.sessions.create({ agent_id: 'agent_1', environment: { type: 'reference', environment_id: 'env_1', environment_template_id: templateId } });
   const definition: WorkflowDefinition = { code: 'async input => input', input_schema: {} };
   const run: WorkflowRun = await client.workflowAgents.preview({ ...definition, input: null });
   const events: Stream<WorkflowRunEvent> = await client.workflowAgents.runs.create('wfa_1', { input: {}, stream: true });

@@ -492,6 +492,26 @@ See the [training-run guide](https://rebyte.ai/docs/rebyte-loop/training-runs),
 [versions and publishing](https://rebyte.ai/docs/rebyte-loop/model-versions),
 and [command recipes](../../examples/agents-api/README.md).
 
+## Hosted environment templates
+
+Use `rebyteSandbox()` to create a hosted Environment with the default image.
+If your organization has access to a specific Rebyte template, pass its ID
+when creating a Session or a standalone Environment.
+
+```ts
+import { rebyteSandbox } from '@rebyteai/agent-extensions'
+
+const environment = rebyteSandbox({ environment_template_id: templateId })
+const session = await rebyte.sessions.create({ agent_id: agent.id, environment })
+const shared = await rebyte.environments.create({ environment })
+```
+
+These calls create two separate Environments. Each keeps its original template
+when the Sandbox resumes or a Session attaches by reference. A reference takes
+only the Environment ID. Partner sub-accounts inherit their partner's allowed
+templates. An unauthorized ID returns HTTP 400 with code
+`environment_template_not_allowed` and parameter `environment_template_id`.
+
 ## Shared environments
 
 These methods are included in the 0.6.0 npm package. The public HTTP API

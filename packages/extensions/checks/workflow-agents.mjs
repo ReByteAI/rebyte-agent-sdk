@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import OpenAI, { APIError } from 'openai'
-import { RebyteExtensions, WorkflowAgents, WorkflowVersionsPage } from '@rebyteai/agent-extensions'
+import { RebyteExtensions, rebyteSandbox, WorkflowAgents, WorkflowVersionsPage } from '@rebyteai/agent-extensions'
 
 const require = createRequire(import.meta.url)
 assert.equal(typeof WorkflowAgents, 'function')
@@ -159,6 +159,15 @@ for (const operation of [
   await assert.rejects(operation, APIError)
   assert.equal(agentsRequests.length, before + 1)
 }
+assert.deepEqual(rebyteSandbox(), { type: 'openai_hosted' })
+const environment = rebyteSandbox({ environment_template_id: 'template-1', network: { access: 'enabled' } })
+agentsRespond = request => {
+  assert.deepEqual(request.body.environment, { type: 'openai_hosted', environment_template_id: 'template-1', network: { access: 'enabled' } })
+  return Response.json({ id: 'env_1' })
+}
+await agentsClient.environments.create({ environment })
+await agentsClient.sessions.create({ agent_id: 'agent_1', environment })
+
 // Turn-scoped reads: submission names the created Turn, Items filter by Turn, streams resume after an event.
 agentsRespond = request => {
   if (request.method === 'POST' && request.url.pathname === '/v1/agents/sessions/sess_1/events') {

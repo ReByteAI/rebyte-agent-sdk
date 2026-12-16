@@ -2,6 +2,9 @@
 
 ## Unreleased (planned 0.10.0; not published)
 
+- `rebyteSandbox({ environment_template_id })` selects an organization-approved
+  template for a new hosted Environment. Omitting it keeps the default image.
+  Both `sessions.create` and `environments.create` accept a `RebyteSandbox`.
 - Every creating call (`agents.create`, `sessions.create`, `sessions.events.create`, new
   `sessions.compact`) sends an `Idempotency-Key`. Without a caller key, one is generated
   once per call and repeated, with the same body, on the transport's own retries. A generated

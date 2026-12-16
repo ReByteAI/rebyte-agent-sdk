@@ -1,4 +1,5 @@
 import type { EnvironmentReference } from '../environments/index';
+import type { RebyteSandbox } from '../../rebyte-sandbox';
 import type { AgentSession, AgentSessionEvent, AgentSessionInputParam, AgentToolParam } from 'openai/resources/beta/agents/agents';
 import type { ImageSearchTool } from '../agents/types';
 import type * as OfficialSessions from 'openai/resources/beta/agents/sessions/sessions';
@@ -60,7 +61,7 @@ export interface SessionCreateParamsBase extends Omit<OfficialSessions.SessionCr
    * allocates a new Environment; reference explicitly shares an organization-owned
    * Environment. This binding cannot be changed by a Session update.
    */
-  environment?: OfficialSessions.SessionCreateParamsBase['environment'] | EnvironmentReference;
+  environment?: OfficialSessions.SessionCreateParamsBase['environment'] | RebyteSandbox | EnvironmentReference;
   /** Omitted/null creates an unbound Session. The binding cannot be updated. */
   scenario_id?: string | null;
   /**

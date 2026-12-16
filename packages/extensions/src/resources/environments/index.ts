@@ -2,6 +2,7 @@ import { APIResource } from 'openai/core/resource';
 import { APIPromise } from 'openai/core/api-promise';
 import type { EnvironmentInfo } from 'openai/resources/beta/agents/environments/environments';
 import type { SessionCreateParamsBase } from 'openai/resources/beta/agents/sessions/sessions';
+import type { RebyteSandbox } from '../../rebyte-sandbox';
 import { buildHeaders, creationKey, path, type RequestOptions } from '../../request';
 
 /** Attach at Session creation to an Environment owned by the authenticated
@@ -10,7 +11,7 @@ import { buildHeaders, creationKey, path, type RequestOptions } from '../../requ
  */
 export interface EnvironmentReference { type: 'reference'; environment_id: string }
 export interface EnvironmentCreateParams {
-  environment: Extract<SessionCreateParamsBase['environment'], { type: 'openai_hosted' }>;
+  environment: Extract<SessionCreateParamsBase['environment'], { type: 'openai_hosted' }> | RebyteSandbox;
   vault_ids?: string[];
 }
 export interface EnvironmentDeleted { id: string; object: 'agent.environment.deleted'; deleted: true }
