@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (planned 0.10.0; not published)
+## 0.10.0
 
 - `rebyteSandbox({ environment_template_id })` selects an organization-approved
   template for a new hosted Environment. Omitting it keeps the default image.
