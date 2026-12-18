@@ -1,5 +1,17 @@
 import type * as OfficialAgents from 'openai/resources/beta/agents/agents';
 
+export type ReasoningEffort = NonNullable<OfficialAgents.AgentReasoningParam['effort']>;
+export interface AgentModel {
+  object: 'agent.model';
+  id: string;
+  reasoning: {
+    supported_efforts: ReasoningEffort[];
+    default_effort: ReasoningEffort;
+    effort_aliases: Partial<Record<ReasoningEffort, ReasoningEffort>>;
+  };
+}
+export interface AgentModelList { object: 'list'; data: AgentModel[] }
+
 export interface ImageSearchTool {
   type: 'image_search';
 }

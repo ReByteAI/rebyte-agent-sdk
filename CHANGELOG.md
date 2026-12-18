@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+
+- `rebyte.agents.listModels()` returns the supported reasoning efforts, default and aliases for built-in models.
+- `sessions.update` accepts typed Agent generation settings for future Turns.
+  Reset `reasoning.effort` to `null` to restore the model default.
+
 ## 0.10.0
 
 - `rebyteSandbox({ environment_template_id })` selects an organization-approved

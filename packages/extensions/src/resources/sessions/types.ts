@@ -1,7 +1,7 @@
 import type { EnvironmentReference } from '../environments/index';
 import type { RebyteSandbox } from '../../rebyte-sandbox';
 import type { AgentSession, AgentSessionEvent, AgentSessionInputParam, AgentToolParam } from 'openai/resources/beta/agents/agents';
-import type { ImageSearchTool } from '../agents/types';
+import type { ImageSearchTool, ReasoningEffort } from '../agents/types';
 import type * as OfficialSessions from 'openai/resources/beta/agents/sessions/sessions';
 import type { EventCreateParams } from 'openai/resources/beta/agents/sessions/events';
 import type { Turn, TurnRetrieveParams } from 'openai/resources/beta/agents/sessions/turns';
@@ -83,7 +83,14 @@ export interface SessionCreateParamsBase extends Omit<OfficialSessions.SessionCr
 export interface SessionCreateParamsNonStreaming extends SessionCreateParamsBase { stream?: false }
 export interface SessionCreateParamsStreaming extends SessionCreateParamsBase { stream: true }
 export type SessionCreateParams = SessionCreateParamsNonStreaming | SessionCreateParamsStreaming;
-export type SessionUpdateParams = OfficialSessions.SessionUpdateParams;
+export interface SessionUpdateParams extends OfficialSessions.SessionUpdateParams {
+  /** Applies to future Turns. A null effort selects the model default. */
+  agent?: {
+    model?: string;
+    reasoning?: { effort?: ReasoningEffort | null };
+    service_tier?: 'auto' | 'default' | 'flex' | 'priority' | null;
+  };
+}
 export interface SessionListParams extends OfficialSessions.SessionListParams {
   scenario_id?: string;
   /** Exact-match filter, 1 to 16 entries: only Sessions carrying every entry. Filtered by Rebyte. */
