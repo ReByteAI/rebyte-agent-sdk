@@ -3,7 +3,7 @@
   "version": "0.11.0",
   "description": "Rebyte Workflow, Schedule, Scenario, managed model and Turn feedback extensions for the official OpenAI SDK",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "files": [
     "dist",
     "README.md"

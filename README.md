@@ -163,3 +163,7 @@ SDK_EXAMPLE_URL=http://127.0.0.1:4101 pnpm test:live
 See [architecture](docs/architecture.md), [0.3.0 verification](docs/official-client-verification.md),
 [current source verification](docs/sdk-protocol-verification-20260927.md)
 and [release procedure](docs/releases.md).
+
+## License
+
+The SDK, CLI and examples use [MIT + NO CLAUDE (MITNC-1.0)](LICENSE).

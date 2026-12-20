@@ -2,7 +2,7 @@
   "name": "@rebyteai/agent-server",
   "version": "0.11.0",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "files": [
     "dist",
     "README.md"
