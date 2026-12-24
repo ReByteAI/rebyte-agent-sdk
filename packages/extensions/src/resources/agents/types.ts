@@ -12,6 +12,31 @@ export interface AgentModel {
 }
 export interface AgentModelList { object: 'list'; data: AgentModel[] }
 
+export interface AgentBudget { max_credits: number }
+export interface ImageGenerationTool {
+  type: 'image_generation';
+  model: 'bytedance-seed/seedream-5-5' | 'gpt-image-2.6-flare' | 'gemini-3.1-flash-lite-image';
+  max_calls_per_turn?: number;
+}
+export interface VideoGenerationTool {
+  type: 'video_generation';
+  model?: 'muse-video-2.0';
+  resolution?: '720p';
+  /** Whole seconds across all clips in this Turn, from 4 through 15. */
+  max_duration_seconds?: number;
+  max_calls_per_turn?: number;
+}
+export type GenerationTool = ImageGenerationTool | VideoGenerationTool;
+export type MediaGenerationOutput = {
+  id: string;
+  size_bytes: number;
+  credits_used: number;
+  download_path: string;
+} & (
+  | { model: ImageGenerationTool['model']; content_type: 'image/png' | 'image/jpeg' | 'image/webp' }
+  | { model: 'muse-video-2.0'; content_type: 'video/mp4'; duration_seconds: number; size: string }
+);
+
 export interface ImageSearchTool {
   type: 'image_search';
 }
@@ -31,10 +56,12 @@ export interface ImageSearchOutput {
 }
 
 export interface AgentResource extends Omit<OfficialAgents.Agent, 'tools'> {
-  tools: Array<OfficialAgents.Agent['tools'][number] | ImageSearchTool>;
+  budget?: AgentBudget | null;
+  tools: Array<OfficialAgents.Agent['tools'][number] | ImageSearchTool | GenerationTool>;
 }
 export interface AgentCreateParams extends Omit<OfficialAgents.AgentCreateParams, 'tools'> {
-  tools?: Array<OfficialAgents.PersistedAgentToolParam | ImageSearchTool> | null;
+  budget?: AgentBudget | null;
+  tools?: Array<OfficialAgents.PersistedAgentToolParam | ImageSearchTool | GenerationTool> | null;
   /**
    * Organization-scoped creation key (1 to 256 characters), sent as the `Idempotency-Key` header.
    * A retry after a lost response returns the Agent the first attempt created (HTTP 200; a new
@@ -43,6 +70,7 @@ export interface AgentCreateParams extends Omit<OfficialAgents.AgentCreateParams
   'Idempotency-Key'?: string;
 }
 export interface AgentUpdateParams extends Omit<OfficialAgents.AgentUpdateParams, 'tools'> {
+  budget?: AgentBudget | null;
   tools?: AgentCreateParams['tools'];
 }
 export interface AgentListParams extends OfficialAgents.AgentListParams {

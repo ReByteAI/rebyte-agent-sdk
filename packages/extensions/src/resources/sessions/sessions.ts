@@ -124,6 +124,13 @@ export class Sessions extends APIResource {
   retrieve(sessionID: string, options?: RequestOptions): APIPromise<SessionResource> {
     return this._client.get(path`/agents/sessions/${sessionID}`, { ...options, headers: headers(options), __security: { bearerAuth: true } });
   }
+  /** Read the private bytes for a successful media call using this client's Session authorization. */
+  mediaContent(sessionID: string, mediaID: string, options?: RequestOptions): APIPromise<Response> {
+    return this._client.get(path`/agents/sessions/${sessionID}/media/${mediaID}/content`, {
+      ...options, headers: buildHeaders([{ 'OpenAI-Beta': 'agents=v1', Accept: '*/*' }, options?.headers]),
+      __binaryResponse: true, __security: { bearerAuth: true },
+    });
+  }
   /** Scenario binding is immutable. */
   update(sessionID: string, body: SessionUpdateParams = {}, options?: RequestOptions): APIPromise<SessionResource> {
     return this._client.post(path`/agents/sessions/${sessionID}`, { maxRetries: 0, ...options, body,

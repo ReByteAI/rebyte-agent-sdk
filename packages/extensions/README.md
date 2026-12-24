@@ -31,6 +31,35 @@ same credentials, URL, custom fetch, timeout and errors as the official client.
 The resource implementation imports only exported OpenAI modules. Workflow SSE
 needs a dedicated parser because a caught tool failure is data, not an API error.
 
+## Generate images or a video
+
+Declare the tools and the credit limit on a saved Agent or an inline Session.
+The Session budget includes model calls. Muse Video 2 needs 12 credits per
+second and allows 4–15 whole seconds total per Turn. A smaller
+`max_duration_seconds` also caps the total.
+
+```ts
+const session = await rebyte.sessions.create({
+  agent: {
+    model: 'deepseek-flash',
+    instructions: 'Only generate media when the user asks for it.',
+    tools: [
+      { type: 'image_generation', model: 'gpt-image-2.6-flare', max_calls_per_turn: 1 },
+      { type: 'video_generation', model: 'muse-video-2.0', max_duration_seconds: 15, max_calls_per_turn: 1 },
+    ],
+    budget: { max_credits: 250 },
+  },
+  environment: { type: 'none' },
+  input: [{ role: 'user', content: [{ type: 'input_text', text: 'Make a 4-second video of waves on the shore.' }] }],
+})
+```
+
+For the successful `rebyte_generate_video` or `rebyte_generate_image` call,
+parse its matching `function_call_output.output` JSON as `MediaGenerationOutput`.
+Fetch the private file with `await rebyte.sessions.mediaContent(session.id, result.id)`.
+The method returns a `Response`. For browser use, authorize with a Session client
+secret and keep the organization API key on the server.
+
 ## Image search
 
 Add `{ type: 'image_search' }` to a saved Agent's `tools` or to an inline

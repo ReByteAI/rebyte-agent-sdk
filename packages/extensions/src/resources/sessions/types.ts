@@ -1,7 +1,7 @@
 import type { EnvironmentReference } from '../environments/index';
 import type { RebyteSandbox } from '../../rebyte-sandbox';
 import type { AgentSession, AgentSessionEvent, AgentSessionInputParam, AgentToolParam } from 'openai/resources/beta/agents/agents';
-import type { ImageSearchTool, ReasoningEffort } from '../agents/types';
+import type { AgentBudget, GenerationTool, ImageSearchTool, ReasoningEffort } from '../agents/types';
 import type * as OfficialSessions from 'openai/resources/beta/agents/sessions/sessions';
 import type { EventCreateParams } from 'openai/resources/beta/agents/sessions/events';
 import type { Turn, TurnRetrieveParams } from 'openai/resources/beta/agents/sessions/turns';
@@ -9,8 +9,11 @@ import type { Turn, TurnRetrieveParams } from 'openai/resources/beta/agents/sess
 /** Scenario binding is fixed at Session creation; null means unbound. */
 export interface SessionResource extends Omit<AgentSession, 'agent'> {
   scenario_id: string | null;
+  credits_used: number;
+  credits_pending_calls: number;
   agent: Omit<AgentSession['agent'], 'tools'> & {
-    tools: Array<AgentSession['agent']['tools'][number] | ImageSearchTool>;
+    budget?: AgentBudget | null;
+    tools: Array<AgentSession['agent']['tools'][number] | ImageSearchTool | GenerationTool>;
   };
 }
 /**
@@ -55,9 +58,12 @@ type WithScenarioResources<Event> = Event extends { session: AgentSession }
 export type SessionEvent = WithScenarioResources<AgentSessionEvent>;
 export interface SessionCreateParamsBase extends Omit<OfficialSessions.SessionCreateParamsBase, 'agent' | 'environment'> {
   agent?: Omit<NonNullable<OfficialSessions.SessionCreateParamsBase['agent']>, 'tools'> & {
-    tools?: Array<AgentToolParam | ImageSearchTool> | null;
+    budget?: AgentBudget | null;
+    tools?: Array<AgentToolParam | ImageSearchTool | GenerationTool> | null;
   };
-  /** Omission/null selects none and requires initial input. Inline hosted input
+  /** Create a Session with no Sandbox or input and send the first message later. */
+  defer_input?: true;
+  /** Omission/null selects none and requires initial input unless deferred. Inline hosted input
    * allocates a new Environment; reference explicitly shares an organization-owned
    * Environment. This binding cannot be changed by a Session update.
    */
