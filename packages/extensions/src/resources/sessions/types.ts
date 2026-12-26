@@ -12,12 +12,15 @@ export interface SessionResource extends Omit<AgentSession, 'agent'> {
   credits_used: number;
   credits_pending_calls: number;
   agent: Omit<AgentSession['agent'], 'tools'> & {
+    max_output_tokens?: number | null;
     budget?: AgentBudget | null;
     tools: Array<AgentSession['agent']['tools'][number] | ImageSearchTool | GenerationTool>;
   };
 }
 /**
  * Turn failure codes that Rebyte adds to the official `Turn['error']` codes.
+ * - `max_output_tokens`: one model call exhausted its output limit. A response can
+ *   end during reasoning with no answer. The Session can accept a new Turn.
  * - `max_steps`: the Turn needed one more model step than the `max_steps` of its request
  *   allows. Its tool calls have run and their results are in the history. The Session stays
  *   usable. Nothing continues automatically; send a new message to continue.
@@ -29,7 +32,7 @@ export interface SessionResource extends Omit<AgentSession, 'agent'> {
  * - `environment_interrupted`: the Environment's initialization stopped without a result; the
  *   Session and the Sandbox stay.
  */
-export type RebyteTurnErrorCode = 'max_steps' | 'content_policy_violation' | 'artifact_publish_failed'
+export type RebyteTurnErrorCode = 'max_steps' | 'max_output_tokens' | 'content_policy_violation' | 'artifact_publish_failed'
   | 'platform_interrupted' | 'environment_interrupted';
 export interface TurnResource extends Omit<Turn, 'error'> {
   scenario_id: string | null;
@@ -58,6 +61,8 @@ type WithScenarioResources<Event> = Event extends { session: AgentSession }
 export type SessionEvent = WithScenarioResources<AgentSessionEvent>;
 export interface SessionCreateParamsBase extends Omit<OfficialSessions.SessionCreateParamsBase, 'agent' | 'environment'> {
   agent?: Omit<NonNullable<OfficialSessions.SessionCreateParamsBase['agent']>, 'tools'> & {
+    /** Per model call, including reasoning. Omit to inherit the saved Agent setting. Null clears it. */
+    max_output_tokens?: number | null;
     budget?: AgentBudget | null;
     tools?: Array<AgentToolParam | ImageSearchTool | GenerationTool> | null;
   };
@@ -94,6 +99,7 @@ export interface SessionUpdateParams extends OfficialSessions.SessionUpdateParam
   agent?: {
     model?: string;
     reasoning?: { effort?: ReasoningEffort | null };
+    max_output_tokens?: number | null;
     service_tier?: 'auto' | 'default' | 'flex' | 'priority' | null;
   };
 }

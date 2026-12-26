@@ -1,6 +1,6 @@
 {
   "name": "@rebyteai/cli",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Create and manage Rebyte Agents from agent.toml",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {

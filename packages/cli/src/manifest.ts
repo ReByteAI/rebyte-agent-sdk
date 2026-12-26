@@ -42,6 +42,7 @@ const manifestSchema = z.object({
   instructions: z.string().max(1048576).optional(), instructions_file: z.string().min(1).optional(),
   tools: z.array(z.union([functionTool, mcpTool, webSearch, imageSearch, toolSearch, dynamicWorkflow])).default([]),
   reasoning: reasoning.optional(), text: text.optional(),
+  max_output_tokens: z.number().int().positive().safe().optional(),
   service_tier: z.enum(['auto', 'default', 'flex', 'priority']).optional(),
   metadata: z.record(z.string().max(64), z.string().max(512)).refine(value => Object.keys(value).length <= 16).optional(),
 }).strict()
@@ -103,6 +104,7 @@ export function manifestToApiPayload(manifest: AgentManifest): AgentCreateParams
   // apply describes the complete saved configuration; omission clears old fields.
   return { model: manifest.model, name: manifest.name ?? null, instructions: manifest.instructions ?? null,
     tools: manifest.tools, metadata: manifest.metadata ?? {}, reasoning: manifest.reasoning ?? null,
+    max_output_tokens: manifest.max_output_tokens ?? null,
     text: manifest.text ?? null, service_tier: manifest.service_tier ?? 'auto', multi_agent: { enabled: false } } as AgentCreateParams
 }
 function cleanDefinition(value: unknown, key = ''): unknown {
@@ -117,7 +119,7 @@ function hasNull(value: unknown): boolean {
   return value === null || (Array.isArray(value) ? value.some(hasNull)
     : typeof value === 'object' && value !== null && Object.values(value).some(hasNull))
 }
-export function serializeAgentManifest(agent: Agent): string {
+export function serializeAgentManifest(agent: Agent & { max_output_tokens?: number | null }): string {
   const tools = agent.tools.map(tool => {
     if (tool.type === 'mcp' && tool.transport.type === 'stdio') {
       const { connection_origin, ...definition } = tool
@@ -126,6 +128,7 @@ export function serializeAgentManifest(agent: Agent): string {
     return tool
   })
   const output = cleanDefinition({ model: agent.model, name: agent.name, instructions: agent.instructions,
+    ...(agent.max_output_tokens == null ? {} : { max_output_tokens: agent.max_output_tokens }),
     tools, reasoning: agent.reasoning, text: agent.text, service_tier: agent.service_tier, metadata: agent.metadata }) as Record<string, unknown>
   if (hasNull(output)) throw new Error('TOML cannot represent literal JSON null. Retrieve this Agent as JSON with the official SDK; no export was written.')
   return stringify(output)

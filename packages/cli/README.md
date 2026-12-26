@@ -44,8 +44,11 @@ parameters = { type = "object", properties = { order_id = { type = "string" } },
 
 `model` is required. Use either inline `instructions` or `instructions_file`
 (relative to the manifest). `tools` defaults to an empty array. Optional settings
-are `reasoning`, `text`, `service_tier` and `metadata`, using the
+are `reasoning`, `max_output_tokens`, `text`, `service_tier` and `metadata`, using the
 [Agents configuration fields](https://rebyte.ai/docs/agents-api/configuration).
+For example, `max_output_tokens = 2048` limits each model call to 2,048
+generated tokens, including reasoning. Check the model's supported range
+with `GET /v1/agents/models`.
 Unknown fields and invalid schemas fail before a request is sent. Model availability
 and provider-specific settings are validated by the server.
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0
+
+- Read per-model output limits with `rebyte.agents.listModels()`. Set
+  `max_output_tokens` on an Agent or Session to limit each model call.
+  The allowance includes reasoning, tool arguments and visible output.
+- The CLI reads and exports `max_output_tokens` in Agent manifests.
+- The extensions package includes the image and Muse video tool types and
+  Session media download support.
+
 ## 0.11.0
 
 - `rebyte.agents.listModels()` returns the supported reasoning efforts, default and aliases for built-in models.

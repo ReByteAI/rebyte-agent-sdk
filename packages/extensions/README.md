@@ -8,10 +8,10 @@ Version 0.7.0 adds keyed Agent and Session creation and metadata list filters to
 Rebyte Loop methods and shared Environments of 0.6.0. Install it with the verified official client:
 
 ```sh
-pnpm add openai@7.15.0 @rebyteai/agent-extensions@0.11.0
+pnpm add openai@7.15.0 @rebyteai/agent-extensions@0.12.0
 ```
 
-The following examples use version 0.11.0. You can also use the
+The following examples use version 0.12.0. You can also use the
 [HTTP quickstart](https://rebyte.ai/docs/rebyte-loop/quickstart#http) directly.
 
 ```ts
@@ -80,7 +80,7 @@ See the [Agents API image search guide](https://rebyte.ai/docs/agents-api/tools/
 
 ## Choose reasoning effort
 
-`rebyte.agents.listModels()` returns built-in model IDs and their reasoning options.
+`rebyte.agents.listModels()` returns built-in model IDs, reasoning options and output limits.
 Choose a value in `supported_efforts`. The Session stores the selected effort for
 future Turns until you change or reset it.
 
@@ -93,6 +93,28 @@ await rebyte.sessions.update(session.id, { agent: { model: model.id, reasoning: 
 
 Use `effort: null` to restore the model default. New Agents and Sessions use
 `medium` on models with that setting. Read `default_effort` for each model.
+
+## Limit output tokens per model call
+
+Use the selected model's `max_output_tokens` capability to check its range.
+
+```ts
+const { data } = await rebyte.agents.listModels();
+const model = data.find(m => m.id === 'deepseek-flash');
+const limit = model?.max_output_tokens;
+if (!model || !limit?.supported) throw new Error('Total output limit unavailable');
+const cap = 2048;
+if (cap < limit.minimum || cap > limit.maximum) throw new Error('Limit outside model range');
+await rebyte.sessions.update(session.id, {
+  agent: { model: model.id, reasoning: { effort: 'low' }, max_output_tokens: cap },
+});
+```
+
+You can also set `max_output_tokens` when saving an Agent or creating a Session.
+New Sessions inherit the saved value. Pass `null` to clear it. Each generation
+step counts reasoning and visible output together. When the limit stops a
+call the Turn fails with `error.code === 'max_output_tokens'`, possibly before
+any answer text. The Session can accept a new Turn.
 
 ## Keyed creation and metadata filters
 

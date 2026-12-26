@@ -4,6 +4,9 @@ export type ReasoningEffort = NonNullable<OfficialAgents.AgentReasoningParam['ef
 export interface AgentModel {
   object: 'agent.model';
   id: string;
+  max_output_tokens?:
+    | { supported: true; minimum: number; maximum: number }
+    | { supported: false; reason: 'visible_output_only' | 'route_unavailable' };
   reasoning: {
     supported_efforts: ReasoningEffort[];
     default_effort: ReasoningEffort;
@@ -56,10 +59,13 @@ export interface ImageSearchOutput {
 }
 
 export interface AgentResource extends Omit<OfficialAgents.Agent, 'tools'> {
+  max_output_tokens?: number | null;
   budget?: AgentBudget | null;
   tools: Array<OfficialAgents.Agent['tools'][number] | ImageSearchTool | GenerationTool>;
 }
 export interface AgentCreateParams extends Omit<OfficialAgents.AgentCreateParams, 'tools'> {
+  /** Maximum generated tokens per model call, including reasoning. Omit or pass null for the model limit. */
+  max_output_tokens?: number | null;
   budget?: AgentBudget | null;
   tools?: Array<OfficialAgents.PersistedAgentToolParam | ImageSearchTool | GenerationTool> | null;
   /**
@@ -70,6 +76,7 @@ export interface AgentCreateParams extends Omit<OfficialAgents.AgentCreateParams
   'Idempotency-Key'?: string;
 }
 export interface AgentUpdateParams extends Omit<OfficialAgents.AgentUpdateParams, 'tools'> {
+  max_output_tokens?: number | null;
   budget?: AgentBudget | null;
   tools?: AgentCreateParams['tools'];
 }
