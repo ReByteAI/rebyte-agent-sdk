@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+
+- Set `content_audience` to `general` or `adult` on initial Session input,
+  subsequent message events and React `send` calls. It applies to one Turn.
+  Providers can still refuse requests under their own rules.
+
 ## 0.12.0
 
 - Read per-model output limits with `rebyte.agents.listModels()`. Set

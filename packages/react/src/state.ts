@@ -14,6 +14,8 @@ export interface AgentChatInput {
    * call inside the Turn. Omitted means no limit. A Turn that needs one more step ends `failed`
    * with code `max_steps`; nothing continues automatically, and a new message continues the work. */
   max_steps?: number
+  /** Audience for this message's Turn. Provider safety rules still apply. */
+  content_audience?: 'general' | 'adult' | null
 }
 
 export interface AgentUploadProgress {

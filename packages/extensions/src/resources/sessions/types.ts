@@ -82,6 +82,8 @@ export interface SessionCreateParamsBase extends Omit<OfficialSessions.SessionCr
    * Turn has a limit only when its own message sets one.
    */
   max_steps?: number | null;
+  /** Audience of the initial Turn. A non-null value requires input. */
+  content_audience?: SessionInputMessage['content_audience'];
   /**
    * Organization-scoped creation key (1 to 256 characters), sent as the `Idempotency-Key` header.
    * The key names the Session: a retry after a lost response returns the Session the first attempt
@@ -142,6 +144,9 @@ export interface SessionInputMessage extends OfficialInputMessage {
    * new Turn that sees the whole history.
    */
   max_steps?: number | null;
+  /** Intended audience for this Turn. Use the same value on all messages in a request.
+   * Providers enforce their own rules. Omit or pass null to keep the default behavior. */
+  content_audience?: 'general' | 'adult' | null;
 }
 /** One input event: a message, a cancellation or a client function result. */
 export type SessionInput = SessionInputMessage | Exclude<AgentSessionInputParam, OfficialInputMessage>;

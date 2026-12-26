@@ -64,6 +64,10 @@ results; it never automatically executes your handler. See the
 
 ## Turn step limit
 
+`send({ text, attachments: [], content_audience: 'general' })` sets the
+audience for one Turn. Use `'adult'` for mature fictional themes when permitted,
+or omit this field for default behavior. Provider rules still apply.
+
 `send({ text, attachments: [], max_steps: 32 })` limits the model steps of the Turn
 that message creates (1 to 1000; a step is one model call inside the Turn). Without
 `max_steps` there is no limit. A Turn that needs one more step ends `failed` with

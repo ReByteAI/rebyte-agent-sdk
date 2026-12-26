@@ -176,6 +176,19 @@ const stream = await rebyte.sessions.turns.retrieve(turn_id!, { session_id: sess
 for await (const event of stream) if (event.type === 'agent.session.turn.output_text.delta') append(event.delta);
 ```
 
+## Audience for a single Turn
+
+Pass `content_audience: 'general'` or `content_audience: 'adult'` next to
+`input` on `rebyte.sessions.create` or on each `agent.session.input.message`
+in one request. The value applies to that Turn only. Omit it or pass `null` for
+the default behavior. Enforce user permissions in your application first.
+Provider safety rules apply to both audiences. An explicit provider refusal
+can end the Turn with `content_policy_violation`.
+
+```ts
+await rebyte.sessions.create({ agent_id, input: 'Write a scene set in a café.', content_audience: 'general' });
+```
+
 ## Turn step limit (`max_steps`)
 
 `max_steps` limits the model steps of one Turn. A step is one model call inside the

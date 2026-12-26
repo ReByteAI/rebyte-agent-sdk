@@ -3,12 +3,12 @@ import type { AgentSession, AgentSessionEvent, AgentSessionInputParam, AgentSess
 import type { Turn } from 'openai/resources/beta/agents/sessions/turns'
 import type { SessionArtifact } from 'openai/resources/beta/agents/sessions/artifacts'
 import { AgentTransportError, createTurnState, type TurnState, type TextMessageState, type ToolCallState } from './state.js'
-import type { AgentAttachment, AgentUploadProgress } from './state.js'
+import type { AgentAttachment, AgentChatInput, AgentUploadProgress } from './state.js'
 
 export type { AgentSession, AgentSessionEvent, Turn, SessionArtifact }
-/** An input event. A message may carry Rebyte's `max_steps`: the model step limit of the Turn it creates. */
+/** Rebyte Turn settings apply only to message events. */
 export type AgentSessionInput = AgentSessionInputParam
-  | (Extract<AgentSessionInputParam, { type: 'agent.session.input.message' }> & { max_steps?: number | null })
+  | (Extract<AgentSessionInputParam, { type: 'agent.session.input.message' }> & { max_steps?: number | null; content_audience?: AgentChatInput['content_audience'] })
 export interface SessionAttachment extends AgentAttachment { sessionId: string; path: string }
 export interface AgentSessionTransport {
   create(): Promise<AgentSession>

@@ -131,6 +131,7 @@ export function useAgentSession(options: {
       abort.signal.throwIfAborted()
       if (cancelRequested.current) { setStatus('idle'); return null }
       await transport.submit(id, [{ type: 'agent.session.input.message', ...(input.max_steps === undefined ? {} : { max_steps: input.max_steps }),
+        ...(input.content_audience === undefined ? {} : { content_audience: input.content_audience }),
         input: [{ role: 'user', content: [{ type: 'input_text', text }] }] }], crypto.randomUUID())
       submitted.current = true
       if (cancelRequested.current) await transport.submit(id, [{ type: 'agent.session.input.cancel' }], crypto.randomUUID())
